@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>Cutroom</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="editor.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="28" height="26" viewBox="0 0 30 28" fill="currentColor">
+          <path
+            d="M1 6Q1 3 4 3H18L10 25H4Q1 25 1 22ZM21.5 3H26Q29 3 29 6V22Q29 25 26 25H13.5Z"
+          /></svg
+        >Cutroom
+      </div>
+      <div class="divider"></div>
+      <button id="projects">
+        <i data-i="folder"></i><strong id="title">Projects</strong
+        ><i data-i="down"></i>
+      </button>
+      <div class="spacer"></div>
+      <span id="model"><b></b> Qwen4-35B <span>Local</span></span>
+      <button title="New cut" id="new"><i data-i="plus"></i>New cut</button>
+      <button class="primary" id="export"><i data-i="export"></i>Export</button>
+    </header>
+    <main hidden>
+      <aside id="library">
+        <div class="bar">
+          <strong>Source</strong><small id="count"></small>
+          <div class="spacer"></div>
+          <button class="icon" id="filter" title="Show selected moments only">
+            <i data-i="filter"></i>
+          </button>
+        </div>
+        <section class="source">
+          <div id="fileName"></div>
+          <div class="dim" id="details"></div>
+        </section>
+        <label class="search"
+          ><i data-i="search"></i
+          ><input
+            id="find"
+            type="search"
+            placeholder="Find a moment"
+            aria-label="Search footage"
+        /></label>
+        <div id="shots"></div>
+      </aside>
+      <article>
+        <div class="bar viewer">
+          <div class="tabs">
+            <button id="sequence">Sequence</button
+            ><button id="output">Export</button>
+          </div>
+          <span id="label"></span>
+          <div class="spacer"></div>
+          <button id="fit" class="icon" title="Full screen">
+            <i data-i="expand"></i>
+          </button>
+        </div>
+        <div id="stage">
+          <video id="movie" preload="auto" playsinline></video
+          ><button id="proxy" hidden>Make playback copy</button>
+        </div>
+        <div class="transport">
+          <span class="mono" id="now"></span>
+          <div>
+            <button class="icon" id="prev" title="Previous clip">
+              <i data-i="prev"></i></button
+            ><button class="icon" id="play" title="Play or pause (Space)">
+              <i data-i="play"></i></button
+            ><button class="icon" id="next" title="Next clip">
+              <i data-i="next"></i>
+            </button>
+          </div>
+          <div>
+            <button id="mute" class="icon" title="Mute preview">
+              <i data-i="sound"></i></button
+            ><span class="mono dim" id="end"></span>
+          </div>
+        </div>
+      </article>
+      <aside id="inspector">
+        <div class="bar">
+          <strong>Inspector</strong>
+          <div class="spacer"></div>
+          <button id="reveal" title="Reveal files" class="icon">
+            <i data-i="folder"></i>
+          </button>
+        </div>
+        <div class="scroll">
+          <section class="intro">
+            <label class="kicker"><i data-i="spark"></i> Director’s cut</label>
+            <h2 id="headline"></h2>
+            <p id="summary"></p>
+          </section>
+          <section class="block">
+            <label class="kicker">Frame</label>
+            <div class="tabs formats">
+              <button data-format="source"><i data-i="wide"></i>Source</button
+              ><button data-format="portrait"><i data-i="tall"></i>9:16</button
+              ><button data-format="square"><i data-i="square"></i>1:1</button>
+            </div>
+            <label class="switch"
+              ><i data-i="cc"></i>Captions<input id="captions" type="checkbox"
+            /></label>
+            <div class="row">
+              <i data-i="music"></i
+              ><button class="text" id="music">Add soundtrack</button
+              ><button id="clear" class="icon" title="Remove soundtrack">
+                <i data-i="x"></i>
+              </button>
+            </div>
+          </section>
+          <section class="trim block">
+            <label class="kicker"
+              ><span id="clipNum"></span>
+              <div class="spacer"></div>
+              <span id="clipLen"></span
+            ></label>
+            <p id="reason"></p>
+            <div class="times">
+              <label
+                >In
+                <input
+                  class="mono"
+                  id="start"
+                  type="number"
+                  min="0"
+                  step="0.1" /></label
+              ><label
+                >Out
+                <input class="mono" id="stop" type="number" min="0" step="0.1"
+              /></label>
+            </div>
+            <label id="focusRow"
+              >Focus <input id="focus" type="range" min="0" max="1" step=".01"
+            /></label>
+          </section>
+        </div>
+      </aside>
+      <footer>
+        <div class="bar tools">
+          <strong>Timeline</strong><span class="dim" id="meta"></span>
+          <div class="divider"></div>
+          <button class="icon" id="undo" title="Undo (⌘/Ctrl Z)">
+            <i data-i="undo"></i>
+          </button>
+          <button class="icon" id="redo" title="Redo (⇧ ⌘/Ctrl Z)">
+            <i data-i="redo"></i>
+          </button>
+          <div class="divider"></div>
+          <button class="icon" id="split" title="Split at playhead (S)">
+            <i data-i="cut"></i>
+          </button>
+          <button class="icon" id="remove" title="Remove clip (Delete)">
+            <i data-i="trash"></i>
+          </button>
+          <button class="icon" id="left" title="Move clip earlier">
+            <i data-i="left"></i>
+          </button>
+          <button class="icon" id="right" title="Move clip later">
+            <i data-i="right"></i>
+          </button>
+          <div class="spacer"></div>
+          <button class="icon" id="minus" title="Zoom out">
+            <i data-i="minus"></i>
+          </button>
+          <input
+            id="zoom"
+            type="range"
+            min="1"
+            max="8"
+            step=".5"
+            value="1"
+            aria-label="Timeline zoom"
+          />
+          <button class="icon" id="plus" title="Zoom in">
+            <i data-i="plus"></i>
+          </button>
+        </div>
+        <div id="tracks">
+          <div id="rails">
+            <span></span><i data-i="video"></i><i data-i="wave"></i>
+          </div>
+          <div id="lane">
+            <div id="track">
+              <div id="ruler"></div>
+              <div id="strip"></div>
+              <canvas id="wave"></canvas>
+              <div id="head"></div>
+            </div>
+          </div>
+        </div>
+        <div class="status">
+          <span id="saved"></span><span class="spacer"></span
+          ><span id="quality"></span>
+        </div>
+      </footer>
+    </main>
+    <div id="home" hidden>
+      <div>
+        <div class="art"><canvas id="artwork"></canvas></div>
+        <h1>Start a cut</h1>
+        <p>Choose a movie and describe the story you want to tell.</p>
+        <div class="actions">
+          <button class="primary" id="import">
+            <i data-i="plus"></i>Choose movie</button
+          ><button id="browse"><i data-i="folder"></i>Open project</button>
+        </div>
+        <div id="recent"></div>
+        <button class="text" id="setup">Set up local models</button>
+      </div>
+    </div>
+    <dialog id="create">
+      <h2>New cut</h2>
+      <button class="row" id="pick">
+        <i data-i="video"></i><span id="picked">Choose a movie</span>
+      </button>
+      <label class="kicker" for="brief">Direction</label
+      ><textarea
+        id="brief"
+        rows="4"
+        placeholder="Open with the strongest moment. Build to a clear payoff and keep the best natural sound."
+      ></textarea>
+      <div class="row">
+        <label for="seconds">Target length in seconds</label
+        ><input
+          id="seconds"
+          type="number"
+          min="1"
+          max="3600"
+          placeholder="Auto"
+        />
+      </div>
+      <label class="switch"
+        >Use dialogue and captions<input type="checkbox" checked id="voice"
+      /></label>
+      <div class="actions">
+        <button data-close>Cancel</button
+        ><button class="primary" id="generate">
+          Create cut <i data-i="right"></i>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="libraryMenu">
+      <h2>Projects</h2>
+      <div id="history"></div>
+      <div class="actions">
+        <button data-close>Close</button
+        ><button id="open"><i data-i="folder"></i>Open project</button
+        ><button id="fresh" class="primary">New cut</button>
+      </div>
+    </dialog>
+    <dialog id="install">
+      <h2>Local models</h2>
+      <p>
+        Download Qwen4-35B with vision and Whisper from Hugging Face. Allow 40
+        GB of free space. The app uses the hf command and a local model server.
+      </p>
+      <div class="actions">
+        <button data-close>Cancel</button
+        ><button class="primary" id="download">Download</button>
+      </div>
+    </dialog>
+    <dialog id="busy">
+      <label class="kicker" id="task"></label>
+      <h2 id="message"></h2>
+      <progress max="1"></progress>
+      <div class="actions"><button id="cancel">Cancel</button></div>
+    </dialog>
+    <dialog id="error">
+      <h2>Cutroom</h2>
+      <p id="problem"></p>
+      <div class="actions"><button class="primary" data-close>OK</button></div>
+    </dialog>
+  </body>
+</html>

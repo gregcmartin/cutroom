@@ -1,70 +1,25 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-PIPFILE.lock
-
-# Virtual Environment
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
 .DS_Store
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# Project specific
-test_output/
-test_local_output/
-test_video.mp4
+/bin/
+/workspace/
+*.log
 *.mp4
 *.mov
-*.avi
 *.mkv
-
-# Model cache (HuggingFace)
-.cache/
-
-# Output directories
-*_output/
-workspace/
-
-# Logs
-*.log
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Build dependencies (not part of repo)
-mlx-vlm/
+*.avi
+*_edited/
+Cutroom/
+*.wav
+*.bin
+*.gguf
+*.safetensors
+*.env
+.env.*
+**/project.json
+**/scan-*.json
+**/notes-*.json
+**/stills/
+**/Export */
+**/.source
+**/.lock
+**/.render-*/
+**/.scan-*/
