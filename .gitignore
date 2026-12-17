@@ -23,3 +23,5 @@ Cutroom/
 **/.lock
 **/.render-*/
 **/.scan-*/
+/installer/payload/*
+!/installer/payload/README.txt

@@ -6,7 +6,21 @@
 
 *Cutroom playing a 54.3-second edit of [Tour of the Moon 4K Redux](https://svs.gsfc.nasa.gov/4619/). The original runs 4 minutes 57 seconds. Lunar imagery courtesy of NASA’s Scientific Visualization Studio.*
 
-[Build and run](#build-and-run) · [Make a cut](#make-a-cut) · [Command line](#command-line) · [How it works](docs/design.md) · [MIT license](LICENSE)
+[Install](#install) · [Build from source](#build-from-source) · [Make a cut](#make-a-cut) · [Command line](#command-line) · [How it works](docs/design.md) · [MIT license](LICENSE)
+
+## Install
+
+Download **one file** for your computer. The installer includes the desktop app and checks for existing tools. Confirm in the terminal to install missing dependencies, download the models and test Qwen with an image. Cutroom opens after the test passes. You can run the same installer again to resume a download or repair the app.
+
+| Download | How to run it |
+| --- | --- |
+| [macOS · Apple silicon](https://github.com/gregcmartin/cutroom/releases/download/v1.0.0/Cutroom-macOS-arm64.zip) | Unzip and double-click **Install Cutroom**. The installer offers to install Homebrew if needed. Find the app in your home folder under **Applications**. |
+| [Windows · x64](https://github.com/gregcmartin/cutroom/releases/download/v1.0.0/Cutroom-Setup-Windows-x64.exe) | Run the EXE on Windows 11 with WebView2. Open **Cutroom** from Start after installation. |
+| [Ubuntu Linux · x64](https://github.com/gregcmartin/cutroom/releases/download/v1.0.0/Cutroom-Setup-Linux-x64.run) | On Ubuntu 24.04, open a terminal in Downloads and run `chmod +x Cutroom-Setup-Linux-x64.run && ./Cutroom-Setup-Linux-x64.run`. Missing system packages use `sudo apt-get`. |
+
+The first setup needs an internet connection and **40 GB of free space** for the tools and models, plus room for footage and exports. Expect about 36 GB of model downloads on Apple silicon or 34 GB on Linux and Windows. Plan for 48 GB or more of available memory. The included setup uses Apple silicon acceleration on Mac and downloads CPU builds of llama.cpp on Linux and Windows if `llama-server` is missing.
+
+These are community builds. The Mac installer is ad hoc signed and unnotarized. The Windows installer is unsigned. Your operating system may ask you to approve opening the file. Compare the download with [SHA256SUMS](https://github.com/gregcmartin/cutroom/releases/download/v1.0.0/SHA256SUMS) or [build from source](#build-from-source).
 
 ## Make a cut
 
@@ -21,11 +35,9 @@ Try a brief like this one.
 
 The desktop app uses [Wails](https://wails.io/) with the system webview, native file dialogs and embedded interface assets. The Go CLI runs the same editing pipeline. Editing runs on your machine. Setup downloads the models once.
 
-## Build and run
+## Build from source
 
-Install **Go 1.26 or newer**, FFmpeg with libx264 and AAC, [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli). Check that `ffmpeg`, `ffprobe`, `whisper-cli` and `hf` are on your PATH.
-
-Allow **40 GB of disk space for the models**, plus room for footage and temporary renders. Plan for 48 GB or more of available combined system and GPU memory for the default models. Hardware, offload and runtime settings affect the actual fit.
+Install **Go 1.26 or newer**, FFmpeg with libx264 and AAC, and [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Check that `ffmpeg`, `ffprobe` and `whisper-cli` are on your PATH. Model setup downloads directly from Hugging Face and verifies SHA-256 digests.
 
 ```sh
 git clone https://github.com/gregcmartin/cutroom.git
@@ -37,7 +49,7 @@ cd cutroom
 Install Xcode Command Line Tools and Homebrew first. Cutroom uses [oMLX](https://github.com/jundot/omlx) for the [MLX vision checkpoint](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp).
 
 ```sh
-brew install go ffmpeg whisper.cpp hf jundot/omlx/omlx
+brew install go ffmpeg whisper.cpp jundot/omlx/omlx
 ./scripts/package-mac.sh
 ./bin/Cutroom.app/Contents/MacOS/Cutroom setup
 ./bin/Cutroom.app/Contents/MacOS/Cutroom doctor
@@ -48,7 +60,7 @@ The bundle is ad hoc signed for local use. The app starts its own loopback oMLX 
 
 ### Linux
 
-For Ubuntu 24.04, install the native window and playback dependencies below. Install `hf`, `whisper-cli` and a [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) build with Qwen4 vision support and `llama-server` on your PATH.
+For Ubuntu 24.04, install the native window and playback dependencies below. Install `whisper-cli` and a [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) build with Qwen4 vision support and `llama-server` on your PATH.
 
 ```sh
 sudo apt install build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev \
@@ -72,6 +84,10 @@ go build -trimpath -tags production -ldflags="-H windowsgui" -o Cutroom.exe .
 ```
 
 **Already serving Qwen4 locally?** Set `CUTROOM_URL` to your HTTP loopback API base such as `http://127.0.0.1:8080/v1` and `CUTROOM_MODEL` to its exact Qwen4-35B model ID. Point `CUTROOM_WHISPER` at the speech model or use `off` for visual-only edits. Skip setup and run `doctor` to test real image input.
+
+### Build an installer
+
+Run `./scripts/bundle.sh` in Bash on the target platform. The installer lands in `bin/release`. For a noninteractive install, pass `-yes -no-launch` to the executable. System package managers may still request authentication. The installer verifies the new app before moving the previous version aside. It leaves your projects in place.
 
 ## Command line
 

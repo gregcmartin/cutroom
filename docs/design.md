@@ -51,3 +51,13 @@ On the reference Apple silicon Mac, oMLX 0.8.6rc2, whisper.cpp 1.9.6 and FFmpeg 
 Run `go test -race ./...`, `go vet ./...` and `go mod verify`. The media tests generate temporary video and audio with FFmpeg. A local HTTP fixture exercises image requests, invalid model output, retry, caching and byte-range playback. No model download is needed for the tests. FFmpeg-dependent tests skip when the executable is missing.
 
 The model sees sampled frames. It can miss quick events, misread text or misinterpret a scene. Focus is a static horizontal position per clip. Very long recordings take substantial time and scratch space. PQ and HLG movies need SDR conversion first.
+
+## Installation and updates
+
+The [release script](../scripts/bundle.sh) embeds an application built from this tree with its license notices. macOS uses a ZIP to preserve executable permissions. Windows installs the GUI and a separate console entry point under `%LOCALAPPDATA%\Cutroom`. Ubuntu installs under `~/.local/share/cutroom`. Mac bundles live in `~/Applications`.
+
+The [installer](../installer/main.go) uses Homebrew on Mac and APT for Linux window and playback packages. Missing Windows and Linux inference binaries come from the upstream llama.cpp and whisper.cpp releases. Windows FFmpeg comes from Gyan’s essentials build. Private tools go under `tools` in the Cutroom cache. The two Linux inference runtimes use separate library paths because their ggml libraries can differ.
+
+The downloader resumes partial files when the host supports ranges, hashes each artifact, then renames it into place. Setup rechecks cached downloads. If it reports a checksum error on an existing file, move that file aside and rerun setup. The installer runs the staged app's media and vision checks before switching versions. A successful update keeps a dated backup of the previous app beside the new install.
+
+Hosted CI uses a loopback model fixture for installation and failed-update tests. Linux and Windows also extract and launch the pinned tool archives. A real model test requires running `doctor` on a machine with the weights and enough memory.

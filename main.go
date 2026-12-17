@@ -12,6 +12,17 @@ import (
 )
 
 func main() {
+	if runtime.GOOS != "darwin" {
+		for _, name := range []string{"whisper-cli", "llama-server", "ffmpeg"} {
+			dir := filepath.Join(home(), "tools", name)
+			if name == "ffmpeg" {
+				dir = filepath.Join(dir, "bin")
+			}
+			if _, e := os.Stat(dir); e == nil {
+				os.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+			}
+		}
+	}
 	if runtime.GOOS == "darwin" {
 		os.Setenv("PATH", os.Getenv("PATH")+":/opt/homebrew/bin:/usr/local/bin")
 	}
@@ -32,6 +43,19 @@ func run(ctx context.Context, args []string) error {
 	case "setup":
 		return setup(ctx, log)
 	case "doctor":
+		for _, tool := range []string{"ffmpeg", "ffprobe"} {
+			if _, err := cmd(ctx, tool, "-version"); err != nil {
+				return err
+			}
+		}
+		if defaultVoice() != "off" {
+			if _, err := os.Stat(defaultVoice()); err != nil {
+				return err
+			}
+			if _, err := cmd(ctx, "whisper-cli", "-h"); err != nil {
+				return err
+			}
+		}
 		t := time.Now()
 		stop, e := model.start(ctx)
 		if e != nil {

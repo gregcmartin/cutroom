@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-app=bin/Cutroom.app/Contents
+bundle=${CUTROOM_BUNDLE:-bin/Cutroom.app}
+app="$bundle/Contents"
 mkdir -p "$app/MacOS" "$app/Resources" bin/Cutroom.iconset
 go build -trimpath -tags production -ldflags="-s -w" -o "$app/MacOS/Cutroom" .
 go run scripts/icon.go bin/Cutroom.iconset
@@ -23,6 +24,9 @@ cat > "$app/Info.plist" <<'PLIST'
 </dict></plist>
 PLIST
 plutil -lint "$app/Info.plist"
-codesign --force --sign - bin/Cutroom.app
-codesign --verify --strict bin/Cutroom.app
-echo "Built bin/Cutroom.app"
+if [ -n "${CUTROOM_NOTICES:-}" ]; then
+  cp "$CUTROOM_NOTICES" "$app/Resources/NOTICES.txt"
+fi
+codesign --force --sign - "$bundle"
+codesign --verify --strict "$bundle"
+echo "Built $bundle"
